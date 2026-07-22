@@ -1,4 +1,4 @@
-// 2026 風險油品事件查詢系統 App Core Logic
+// 2026 風險油品事件查詢系統 - Light Parchment & Ink-Wash Core Logic
 document.addEventListener('DOMContentLoaded', () => {
   let appData = {
     version: "1150716",
@@ -8,7 +8,6 @@ document.addEventListener('DOMContentLoaded', () => {
     products_db: []
   };
 
-  // State Management
   let currentState = {
     selectedCounty: 'ALL',
     searchKeyword: '',
@@ -50,9 +49,11 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (err) {
       console.error('Data loading error:', err);
       if (businessCardsGrid) {
-        businessCardsGrid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: #ef4444; padding: 40px;">
-          ⚠️ 資料載入失敗，請確認 cleaned_data.json 是否正確產出。
-        </div>`;
+        businessCardsGrid.innerHTML = `
+          <div style="grid-column: 1/-1; text-align: center; color: var(--vermilion); padding: 40px;">
+            ⚠️ cleaned_data.json 載入失敗。
+          </div>
+        `;
       }
     }
   }
@@ -63,10 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderProductsDb();
     renderCountyBars();
     
-    // Initial filter & render
     applyFilters();
-
-    // Event Listeners
     setupEventListeners();
   }
 
@@ -111,7 +109,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
 
-    // Filters
+    // County Select
     if (countySelect) {
       countySelect.addEventListener('change', (e) => {
         currentState.selectedCounty = e.target.value;
@@ -120,6 +118,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
+    // Search Input
     if (searchInput) {
       let debounceTimer;
       searchInput.addEventListener('input', (e) => {
@@ -132,6 +131,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
+    // Reset Button
     if (resetBtn) {
       resetBtn.addEventListener('click', () => {
         currentState.selectedCounty = 'ALL';
@@ -151,7 +151,6 @@ document.addEventListener('DOMContentLoaded', () => {
         currentState.searchKeyword = keyword.toLowerCase();
         currentState.currentPage = 1;
         
-        // Switch to search tab if not active
         const searchTabBtn = document.querySelector('[data-tab="tab-search"]');
         if (searchTabBtn) searchTabBtn.click();
         
@@ -191,12 +190,10 @@ document.addEventListener('DOMContentLoaded', () => {
   function applyFilters() {
     let results = appData.records;
 
-    // Filter by county
     if (currentState.selectedCounty !== 'ALL') {
       results = results.filter(r => r.county === currentState.selectedCounty);
     }
 
-    // Filter by keyword
     if (currentState.searchKeyword) {
       const kw = currentState.searchKeyword;
       results = results.filter(r => {
@@ -222,7 +219,7 @@ document.addEventListener('DOMContentLoaded', () => {
       businessCardsGrid.innerHTML = `
         <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px; color: var(--text-secondary);">
           <div style="font-size: 3rem; margin-bottom: 12px;">🔍</div>
-          <h3 style="color: #fff; font-size: 1.2rem;">查無符合條件的下架業者記錄</h3>
+          <h3 style="font-family: var(--font-serif); color: var(--text-primary); font-size: 1.2rem;">查無符合條件的下架業者記錄</h3>
           <p style="margin-top: 6px;">請嘗試更換搜尋關鍵字，或切換至全台灣縣市選單。</p>
         </div>
       `;
@@ -249,7 +246,7 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
           <div class="card-title">${escapeHtml(extractBusinessName(item.raw))}</div>
           <div class="card-raw">
-            <strong>公告細節：</strong>${highlightKeyword(item.raw, currentState.searchKeyword)}
+            <strong style="color: var(--gold-dark);">公告細節：</strong>${highlightKeyword(item.raw, currentState.searchKeyword)}
           </div>
           <div class="status-badge-recall">
             ⚠️ 衛福部公告強制下架產品
@@ -260,14 +257,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     businessCardsGrid.innerHTML = html;
 
-    // Update Pagination controls
     if (pageInfo) pageInfo.textContent = `第 ${currentState.currentPage} / ${totalPages} 頁`;
     if (prevPageBtn) prevPageBtn.disabled = (currentState.currentPage === 1);
     if (nextPageBtn) nextPageBtn.disabled = (currentState.currentPage === totalPages);
   }
 
   function extractBusinessName(rawText) {
-    // Attempt to extract business name before product details
     const parts = rawText.trim().split(/\s+/);
     if (parts.length > 0) {
       return parts[0];
@@ -280,7 +275,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const escapedText = escapeHtml(text);
     const escapedKw = escapeHtml(keyword);
     const regex = new RegExp(`(${escapedKw})`, 'gi');
-    return escapedText.replace(regex, '<mark style="background: #f59e0b; color: #000; padding: 0 4px; border-radius: 3px; font-weight: bold;">$1</mark>');
+    return escapedText.replace(regex, '<mark style="background: rgba(140,107,18,0.25); color: var(--vermilion); padding: 0 4px; border-radius: 3px; font-weight: bold;">$1</mark>');
   }
 
   function escapeHtml(str) {
@@ -293,7 +288,6 @@ document.addEventListener('DOMContentLoaded', () => {
       .replace(/'/g, "&#039;");
   }
 
-  // Lot Checker Logic
   function runLotCheck() {
     if (!lotInput || !lotResultBox) return;
     const query = lotInput.value.trim().toLowerCase();
@@ -305,7 +299,6 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    // 1. Check against standard Products DB
     let matchedProducts = [];
     appData.products_db.forEach(prod => {
       const matchName = prod.name.toLowerCase().includes(query);
@@ -316,7 +309,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    // 2. Check against raw downstream records
     let matchedRecordsCount = appData.records.filter(r => r.raw.toLowerCase().includes(query)).length;
 
     if (matchedProducts.length > 0 || matchedRecordsCount > 0) {
@@ -325,35 +317,35 @@ document.addEventListener('DOMContentLoaded', () => {
       
       let prodDetails = matchedProducts.map(p => `
         <li style="margin-top: 6px;">
-          <strong>[${p.brand}] ${p.name}</strong> - 批號清單：${p.batches.join(', ')} (${p.description})
+          <strong>[${p.brand}] ${p.name}</strong> — 涉案批號：<code>${p.batches.join(', ')}</code>
         </li>
       `).join('');
 
       lotResultBox.innerHTML = `
-        <h4 style="font-size: 1.15rem; color: #f87171; display: flex; align-items: center; gap: 8px;">
-          🚨 警告！比對到下架風險產品 / 批號
+        <h4 style="font-family: var(--font-serif); font-size: 1.15rem; color: var(--vermilion); display: flex; align-items: center; gap: 8px;">
+          🚨 警告！比對到強制下架油品 / 批號
         </h4>
         <p style="margin-top: 8px; font-size: 0.95rem;">
           您查詢的關鍵字 <strong>「${escapeHtml(query)}」</strong> 已出現在衛生福利部食藥署的強制下架清單中。
         </p>
         ${matchedProducts.length > 0 ? `<ul style="margin: 12px 0 12px 20px;">${prodDetails}</ul>` : ''}
-        ${matchedRecordsCount > 0 ? `<p style="font-size: 0.9rem; color: #fdba74;">受影響下游業者銷售記錄：全台共有 <strong>${matchedRecordsCount}</strong> 筆相關門市紀錄。</p>` : ''}
-        <div style="margin-top: 14px; padding-top: 10px; border-top: 1px dashed rgba(239, 68, 68, 0.4); font-size: 0.85rem; color: #fca5a5;">
-          💡 處置建議：請立即停止食用該批號產品，並辦理退換貨或撥打 <strong>1919 食安專線</strong> 諮詢。
+        ${matchedRecordsCount > 0 ? `<p style="font-size: 0.9rem; color: var(--gold-dark);">受影響下游業者銷售記錄：全台共有 <strong>${matchedRecordsCount}</strong> 筆相關門市紀錄。</p>` : ''}
+        <div style="margin-top: 14px; padding-top: 10px; border-top: 1px dashed rgba(158, 42, 43, 0.3); font-size: 0.85rem; color: var(--vermilion);">
+          💡 處置建議：請立即停止食用，憑發票至原購買通路辦理退換貨，或撥打 <strong>1919 食安專線</strong>。
         </div>
       `;
     } else {
       lotResultBox.className = 'result-verdict safe';
       lotResultBox.style.display = 'block';
       lotResultBox.innerHTML = `
-        <h4 style="font-size: 1.15rem; color: #34d399; display: flex; align-items: center; gap: 8px;">
+        <h4 style="font-family: var(--font-serif); font-size: 1.15rem; color: #065f46; display: flex; align-items: center; gap: 8px;">
           ✅ 未在食藥署 1150716 下架清單中比對到此批號
         </h4>
         <p style="margin-top: 8px; font-size: 0.95rem;">
           關鍵字 <strong>「${escapeHtml(query)}」</strong> 目前未包含於本次中聯油脂受波及之強制下架油品清單中。
         </p>
-        <p style="font-size: 0.85rem; color: #6ee7b7; margin-top: 8px;">
-          註：請確認瓶身標籤字串輸入完整（例如中聯：<code>315-1150404</code> 或福壽批號 <code>BL200426D</code>）。若有疑問請隨時注意食藥署最新公告。
+        <p style="font-size: 0.85rem; color: #047857; margin-top: 8px;">
+          註：請確認瓶身標籤字串輸入完整（例如中聯：<code>315-1150404</code> 或福壽批號 <code>BL200426D</code>）。
         </p>
       `;
     }
@@ -402,7 +394,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     countyBarsContainer.innerHTML = html;
 
-    // Click county bar to filter
     document.querySelectorAll('.county-bar-row').forEach(row => {
       row.addEventListener('click', () => {
         const cName = row.getAttribute('data-county');
@@ -417,6 +408,5 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Run app
   loadData();
 });
