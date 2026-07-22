@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026 風險油品事件（中聯油脂案）全台強制下架業者與批號查詢系統</title>
+  <meta name="description" content="衛生福利部食品藥物管理署 1150716 公告中聯油脂特定批號黃豆油強制下架事件。提供全台民眾查詢受波及店家、門市、油品品名與涉案批號。">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- 頂部官方公告警示列 -->
+  <div class="top-announcement">
+    <div>
+      <span class="badge-urgent">食安緊急公告</span>
+      衛福部食藥署公告：中聯油脂特定批號黃豆油及其波及之福壽、泰山等產品強制下架
+    </div>
+    <div>
+      官方資料版本：<strong id="statDataVersion">1150716</strong>
+      <a href="https://www.fda.gov.tw/tc/siteList.aspx?sid=13708" target="_blank" rel="noopener">前往食藥署官網 ↗</a>
+    </div>
+  </div>
+
+  <!-- Header 導覽列 -->
+  <header>
+    <div class="header-container">
+      <div class="logo-group">
+        <div class="logo-icon">🛢️</div>
+        <div class="logo-text">
+          <h1>風險油品事件查詢系統</h1>
+          <p>2026 中聯油脂受波及產品與全台下架店家資料庫</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a href="tel:1919" class="hotline-btn">
+          📞 食安專線 1919
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero 主視覺區 -->
+  <section class="hero">
+    <h2 class="hero-title">
+      快速查詢 <span>常去店家</span> 或 <span>家中油品批號</span>
+    </h2>
+    <p class="hero-subtitle">
+      依衛生福利部食品藥物管理署公告，收錄全台受波及之連鎖餐飲、飯店、賣場、食品廠及 4,600+ 筆下架門市記錄。
+    </p>
+
+    <!-- 數據統計區 -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-number highlight-red" id="statTotalRecords">4,645</div>
+        <div class="stat-label">受影響門市/業者記錄</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number highlight-amber" id="statTotalBusinesses">1,324+</div>
+        <div class="stat-label">涉及業者序號</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number highlight-cyan" id="statTotalCounties">21</div>
+        <div class="stat-label">涵蓋縣市地區</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 主功能分頁導覽 -->
+  <nav class="tabs-nav">
+    <button class="tab-btn active" data-tab="tab-search">
+      🏢 下游店家與業者查詢
+    </button>
+    <button class="tab-btn" data-tab="tab-lot">
+      🛢️ 油品批號快速檢測
+    </button>
+    <button class="tab-btn" data-tab="tab-stats">
+      📊 全台縣市受影響視覺化
+    </button>
+    <button class="tab-btn" data-tab="tab-info">
+      📢 官方公告與說明
+    </button>
+  </nav>
+
+  <!-- 分頁 1: 業者與門市查詢 -->
+  <div class="tab-panel active" id="tab-search">
+    <div class="search-box-wrapper">
+      <div class="search-controls">
+        <select id="countySelect" class="custom-select">
+          <option value="ALL">📍 全台灣 縣市選單 (載入中...)</option>
+        </select>
+        <input type="text" id="searchInput" class="custom-input" placeholder="輸入店家名稱、品牌、地址或油品關鍵字 (例如：鬍鬚張、全聯、好樂迪、添好運)...">
+        <button id="resetBtn" class="reset-btn">🔄 重設篩選</button>
+      </div>
+
+      <div class="popular-tags">
+        <span>🔥 熱門快速搜尋：</span>
+        <span class="tag-item" data-tag="鬍鬚張">鬍鬚張</span>
+        <span class="tag-item" data-tag="全聯">全聯實業</span>
+        <span class="tag-item" data-tag="好樂迪">好樂迪</span>
+        <span class="tag-item" data-tag="添好運">添好運</span>
+        <span class="tag-item" data-tag="晶華">晶華酒店</span>
+        <span class="tag-item" data-tag="蝦皮">蝦皮</span>
+        <span class="tag-item" data-tag="momo">富邦 momo</span>
+        <span class="tag-item" data-tag="福壽">福壽油品</span>
+        <span class="tag-item" data-tag="泰山">泰山蔬菜油</span>
+      </div>
+    </div>
+
+    <!-- 搜尋結果頂部狀態 -->
+    <div class="results-header">
+      <div class="results-count">
+        符合條件的下架記錄：<span id="resultsCount">0</span> 筆
+      </div>
+      <div>顯示全台 4,645 筆最新核定清單</div>
+    </div>
+
+    <!-- 店家卡片列表 -->
+    <div class="cards-grid" id="businessCardsGrid">
+      <div style="grid-column: 1/-1; text-align: center; color: var(--text-secondary); padding: 40px;">
+        載入全台業者資料中...
+      </div>
+    </div>
+
+    <!-- 分頁控制 -->
+    <div class="pagination-wrapper">
+      <button id="prevPageBtn" class="page-btn" disabled>← 上一頁</button>
+      <span id="pageInfo" class="page-info">第 1 頁</span>
+      <button id="nextPageBtn" class="page-btn">下一頁 →</button>
+    </div>
+  </div>
+
+  <!-- 分頁 2: 油品批號快速比對 -->
+  <div class="tab-panel" id="tab-lot">
+    <div class="checker-box">
+      <h3 style="font-size: 1.5rem; color: #fff; margin-bottom: 8px;">🛢️ 家中油品批號即時比對工具</h3>
+      <p style="color: var(--text-secondary); font-size: 0.95rem;">
+        請查看瓶身有效日期或批號標記（例如福壽 <code>BL200426D</code>、中聯 <code>315-1150404</code>、益康 <code>20270410</code>），輸入下方框中進行即時比對。
+      </p>
+
+      <div class="checker-input-group">
+        <input type="text" id="lotInput" class="custom-input" placeholder="例如輸入批號：315-1150404 或品名：炸酥油、大豆沙拉油...">
+        <button id="lotCheckBtn" class="checker-btn">🔍 即時比對</button>
+      </div>
+
+      <!-- 比對結果顯示盒 -->
+      <div id="lotResultBox" class="result-verdict"></div>
+    </div>
+
+    <h3 style="font-size: 1.3rem; color: #fff; margin-bottom: 16px; border-left: 4px solid var(--accent-amber); padding-left: 12px;">
+      主受波及之油品品牌與批號參考庫
+    </h3>
+    <div class="products-db-grid" id="productsDbGrid">
+      <!-- 由 JS 自動填入產品庫卡片 -->
+    </div>
+  </div>
+
+  <!-- 分頁 3: 全台縣市視覺化統計 -->
+  <div class="tab-panel" id="tab-stats">
+    <div class="county-bars-container">
+      <h3 style="font-size: 1.4rem; color: #fff; margin-bottom: 8px;">📊 全台 23 縣市受波及門市/業者筆數統計</h3>
+      <p style="color: var(--text-secondary); margin-bottom: 24px; font-size: 0.9rem;">
+        點擊下方任何縣市條狀圖，即可快速切換並篩選該縣市之詳細受影響店家清單。
+      </p>
+
+      <div id="countyBarsContainer">
+        <!-- JS 動態生成縣市數據條 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 分頁 4: 官方公告與說明 -->
+  <div class="tab-panel" id="tab-info">
+    <div style="background: var(--bg-card); border: 1px solid var(--border-color); backdrop-filter: blur(16px); border-radius: var(--radius-lg); padding: 32px; max-width: 900px; margin: 0 auto;">
+      <h3 style="font-size: 1.5rem; color: #fff; margin-bottom: 16px;">📢 事件說明與諮詢管道</h3>
+      
+      <div style="margin-bottom: 24px; font-size: 0.95rem; color: var(--text-secondary); line-height: 1.8;">
+        <h4 style="color: var(--accent-amber); font-size: 1.1rem; margin-bottom: 8px;">【中聯油脂案背景概述】</h4>
+        2026 年 7 月，衛生福利部食品藥物管理署（食藥署）針對中聯油脂股份有限公司特定批號黃豆油，發現其原料來源或製程有食安疑慮，宣布強制下架相關產品。由於中聯油脂為福壽、福懋、泰山等知名食用油品牌之上游原料供應商，因此波及全台多個品牌及數千家門市。
+      </div>
+
+      <div style="margin-bottom: 24px; font-size: 0.95rem; color: var(--text-secondary); line-height: 1.8;">
+        <h4 style="color: var(--accent-cyan); font-size: 1.1rem; margin-bottom: 8px;">【民眾與消費權益處置建議】</h4>
+        <ol style="margin-left: 20px;">
+          <li><strong>立即暫停使用</strong>：如家中購有涉案批號之大豆沙拉油、炸酥油、胡麻油、香油或蔬菜調合油，請暫停食用。</li>
+          <li><strong>退換貨管道</strong>：憑發票或實體商品可至原購買通路（全聯、電商平台、賣場等）辦理退換貨。</li>
+          <li><strong>消費者服務電話</strong>：若有疑慮，可撥打衛福部食安專線 <strong>1919</strong> 或食藥署諮詢專線 <strong>(02)2787-8200</strong>。</li>
+        </ol>
+      </div>
+
+      <div style="border-top: 1px solid var(--border-color); padding-top: 20px; display: flex; gap: 16px; flex-wrap: wrap;">
+        <a href="https://www.fda.gov.tw/tc/siteList.aspx?sid=13708" target="_blank" rel="noopener" style="background: var(--accent-cyan); color: #000; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: 700;">
+          🌐 食藥署官方公告專區 (sid=13708)
+        </a>
+        <a href="tel:1919" style="background: var(--accent-red); color: #fff; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: 700;">
+          📞 撥打 1919 食安專線
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 頁尾與免責聲明 -->
+  <footer>
+    <div class="disclaimer-box">
+      ⚠️ <strong>免責聲明：</strong>本查詢系統資料來源為衛生福利部食品藥物管理署（食藥署 1150716 公告版本）。資料僅供大眾快速檢索參考，最新處置進度與官方標準一律以 <a href="https://www.fda.gov.tw" target="_blank" rel="noopener">衛生福利部食品藥物管理署網站</a> 公告為準。如有疑問請撥打 1919 付費食安專線。
+    </div>
+    <p>© 2026 台灣風險油品事件資訊整合平台 • Designed with Modern Aesthetic & Vercel Ready</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
